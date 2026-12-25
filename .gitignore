@@ -1,0 +1,6 @@
+node_modules/
+codex_run.log
+BUILD_REPORT.md
+.DS_Store
+__pycache__/
+*.pyc

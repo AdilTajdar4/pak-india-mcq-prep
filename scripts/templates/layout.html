@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}"><link rel="canonical" href="{url}">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#0b6b4f">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
+<script>try{{document.documentElement.dataset.theme=localStorage.getItem('prep-theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}}catch(e){{}}</script>
+<script type="application/ld+json">{schema}</script>
+<link rel="preload" href="{root}fonts/archivo.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="{root}style.css"><link rel="icon" href="{root}logo.svg">
+{catalog}<script defer src="{root}core.js"></script><script defer src="{root}{script}"></script><script defer src="{root}ads-config.js"></script></head>
+<body data-root="{root}"><a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap"><a class="brand" href="{root}"><img src="{root}logo.svg" width="34" height="34" alt="">Adil Tajdar</a>
+<nav aria-label="Main">{nav}</nav>
+<a id="me" href="{root}exams/profile.html">Student ID</a><button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path class="half" d="M12 4a8 8 0 0 1 0 16z"/></svg></button></div></header>
+<main id="main" class="wrap"><div id="lobby">
+{body}
+</div><div id="room" hidden></div></main>
+<footer class="site"><div class="wrap"><nav aria-label="Exam tracks">{tracks}</nav><p>Free exam practice by <a href="https://adiltajdar4.github.io/">Adil Tajdar</a>, on <a href="https://github.com/AdilTajdar4">GitHub</a>. No affiliation with FPSC, PPSC, NTS, UPSC or any other exam authority.</p></div></footer>
+</body></html>

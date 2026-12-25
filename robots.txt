@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://adiltajdar4.github.io/pak-india-mcq-prep/sitemap.xml

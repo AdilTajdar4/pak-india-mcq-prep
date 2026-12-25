@@ -1,0 +1,11 @@
+<h1>OMR answer-sheet grader</h1>
+<p class="lead">Solved a paper by hand? Copy your bubbles here and get exact marks with a result card.</p>
+<div id="ad-slot-top" class="ad" hidden></div>
+<section class="panel omr-setup"><label for="omr-paper">Which paper did you solve?</label><select id="omr-paper"><option value="">Choose a paper</option></select><p id="omr-problem" class="error" role="alert"></p><p id="omr-note" class="notice" hidden></p><button id="omr-print" type="button" hidden>Print question paper</button></section>
+<div id="omr-work" hidden>
+<div class="omr-tools"><section class="panel"><h2>Paste answers</h2><label for="paste">Numbered (1A 2C 3D) or in order (ACDB, with - for a blank)</label><textarea id="paste" rows="3" spellcheck="false" autocapitalize="characters"></textarea><div class="actions"><button id="apply" type="button">Fill bubbles</button></div><p id="paste-note" role="status"></p></section>
+<section class="panel"><h2>Photo of your sheet</h2><label for="photo">Shown beside the bubbles while you copy. It is not read automatically and never leaves your device.</label><input id="photo" type="file" accept="image/*"><p id="photo-note" role="status"></p></section></div>
+<div class="omr-desk"><figure id="photo-view" class="panel" hidden><div class="photo-tools"><label for="zoom">Zoom</label><input id="zoom" type="range" min="50" max="400" value="100"><button id="rotate" type="button">Rotate</button></div><div class="photo-frame"><img id="photo-image" alt="Your solved answer sheet"></div></figure>
+<section class="panel omr-sheet"><div class="row"><h2>Answer sheet</h2><span id="omr-count" role="status"></span></div><p class="hint">Tap a bubble, or select a row and type A, B, C, D. Space skips, Backspace erases.</p><div id="sheet" class="sheet"></div></section></div>
+<div class="grade-bar"><label class="check"><input type="checkbox" id="negative">Deduct 0.25 for each wrong answer</label><div class="actions"><button id="clear" type="button">Clear</button><button class="primary" id="grade" type="button">Grade paper</button></div></div></div>
+<div id="ad-slot-mid" class="ad" hidden></div>
