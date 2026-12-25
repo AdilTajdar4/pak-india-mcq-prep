@@ -26,6 +26,7 @@ function render(){
   locked=false
   $('quiz').hidden=false
   $('number').textContent='Question '+(index+1)+' of '+rows.length.toLocaleString('en-US')
+  $('quiz').style.setProperty('--progress', (index+1)/rows.length*100+'%')
   $('question').textContent=q
   $('feedback').textContent=''
   $('options').replaceChildren()

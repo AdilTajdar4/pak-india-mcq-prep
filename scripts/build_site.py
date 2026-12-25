@@ -128,8 +128,38 @@ def home_hero():
     for name,*links in SHEET:
         cells=''.join(f'<td><a class="bubble" href="./{href}" aria-label="{name}: {label}"></a></td>' if href else '<td></td>' for href,label in zip(links,('MCQs by subject','past papers','mock exam')))
         rows+=f'<tr><th scope="row">{name}</th>{cells}</tr>'
-    return f'''<div class="hero"><div><h1>CSS and PMS past papers, PPSC and FPSC mock exams</h1><p class="lead">Sit {len(real)} past papers against the clock, or practise {total:,} MCQs across {len(catalog)} subjects. Every exam ends with exact marks and a result card. Free, with no login.</p><div class="actions"><a class="button primary" href="./exams/past-papers.html">Choose a past paper</a><a class="button" href="./exams/mock-exams.html">Take a mock exam</a></div></div>
-<table class="exam-sheet"><caption>Mark your exam</caption><thead><tr><td></td><th scope="col">MCQs</th><th scope="col">Past papers</th><th scope="col">Mock exam</th></tr></thead><tbody>{rows}</tbody></table></div>'''
+    icons = {
+        'css':'M2 9 12 3l10 6H2ZM3 19h18M2 22h20M6 12v5m4-5v5m4-5v5m4-5v5',
+        'pms':'M3 21h18M5 18V11h14v7M9 18v-4h6v4M7 11V8l5-4 5 4v3M12 4V1h4',
+        'ppsc-fpsc-nts':'M3 7h18v14H3zM8 7V4h8v3M3 12q9 4 18 0M12 13v3',
+        'past-papers':'M7 2h10l4 4v13H7zM16 2v5h5M11 11h6m-6 4h5M3 6v16h14',
+        'mock-exams':'M21 14a9 9 0 1 1-18 0 9 9 0 1 1 18 0M10 2h4m-2 0v3m7 2 2-2m-9 9 4-4',
+        'omr-grader':'M4 2h16v20H4zM8 7h.2M12 7h4M8 12h.2M12 12h4M8 17h.2M12 17h4',
+        'book':'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+        'cap':'M1 9l11-5 11 5-11 5zM6 12v5q6 5 12 0v-5M22 10v7',
+        'shield':'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',
+        'play':'M6 4v16l13-8z',
+        'arrow':'M5 12h14m-6-6 6 6-6 6'}
+    def icon(key):
+        return f'<svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round"><path d="{icons[key]}"/></svg>'
+    cards=''
+    for key,title,detail in zip(icons,('CSS','PMS','PPSC / FPSC / NTS','Past Papers','Mock Exams','OMR Grader'),
+                                ('','','',f'{len(real)} past papers',f'{len(mocks)} timed mocks','Check your answer sheet')):
+        if key in tracks:
+            detail=f'{sum(catalog[s][1] for s in tracks[key][2].split()):,} MCQs'
+        cards+=f'<a href="./exams/{key}.html"><i>{icon(key)}</i><span>{title}<small>{detail}</small></span>{icon("arrow")}</a>'
+    stats=''.join(f'<div>{icon(k)}<span><b>{value}</b>{label}</span></div>' for k,value,label in
+                  [('book',f'{total:,}','MCQs'),('cap',len(catalog),'Subjects'),('past-papers',len(real),'Past Papers'),('shield','100%','Free')])
+    actions=''.join(f'<a href="./exams/{key}.html">{icon(key)}{label}</a>' for key,label in
+                    [('past-papers',f'{len(real)} Past Papers'),('mock-exams','Timed Mock Exam'),('omr-grader','OMR Grader')])
+    return f'''<section class="hero">
+    <span class="flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="white" stroke="none" d="M13 2A10 10 0 1 0 22 15 9 9 0 0 1 13 2M18 3l1.2 3.4H23l-3 2.2 1.2 3.5-3.2-2.2-3 2.2 1-3.5-3-2.2h3.8z"/></svg>Pakistan Exam Prep</span>
+    <h1>Master Pakistan’s<br><em>competitive exams.</em></h1>
+    <p>Practice MCQs, solve past papers and take timed mocks<br> for CSS, PMS, PPSC, FPSC and NTS.</p>
+    <div class="quick"><a href="#practice">{icon('play')}Start Practice</a>{actions}</div>
+    <div class="metrics">{stats}</div></section>
+    <div class="row explore"><h2>Explore exam tracks</h2><a href="#practice">All subjects {icon("arrow")}</a></div>
+    <div class="tracks">{cards}</div><details class="shortcuts"><summary>Exam shortcuts</summary><table class="exam-sheet"><caption>Mark your exam</caption><thead><tr><td></td><th scope="col">MCQs</th><th scope="col">Past papers</th><th scope="col">Mock exam</th></tr></thead><tbody>{rows}</tbody></table></details>'''
 
 for key,(name,desc,ids) in {'':('MCQ Practice','Free CSS, PMS, PPSC and FPSC preparation by Adil Tajdar: real past papers, timed mock exams, MCQs by subject and an OMR answer-sheet grader.',None),**tracks}.items():
     path='exams/'+key+'.html' if key else 'index.html'
