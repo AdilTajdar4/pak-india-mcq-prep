@@ -1,0 +1,23 @@
+<h1>Subjective paper checker</h1>
+<p class="lead">Upload a photo of your handwritten paper or type your answer. Get an estimated score, corrections and a report to print. Free, with no login.</p>
+<div id="ad-slot-top" class="ad" hidden></div>
+<section class="panel sc-form"><h2>1. Choose your paper</h2>
+<label for="exam-mode">Exam</label><select id="exam-mode"><option value="css-essay">CSS Essay (100 marks)</option><option value="css-precis">CSS Precis (20 marks)</option><option value="pms-subjective">PMS / FPSC Subjective (20 marks)</option></select>
+<div id="topic-row"><label for="topic">Question or essay topic (optional, used to check relevance)</label><input id="topic" type="text" maxlength="300" autocomplete="off"></div>
+<div id="passage-row" hidden><label for="passage">Original passage (optional, used to check length and copying)</label><textarea id="passage" rows="5"></textarea></div></section>
+<section class="panel sc-form"><h2>2. Add your answer</h2>
+<div class="switch" role="group" aria-label="How to add your answer"><button id="tab-typed" type="button" aria-pressed="true">Type or paste</button><button id="tab-photo" type="button" aria-pressed="false">Photo or scan</button></div>
+<div id="photo-panel" hidden><p class="notice">The free reader works best on printed or very neat, separate letters. Joined handwriting often comes out wrong, so check the text before grading.</p>
+<div class="sc-files"><div><label for="camera">Take a photo</label><input id="camera" type="file" accept="image/*" capture="environment"></div><div><label for="upload">Choose images, in page order</label><input id="upload" type="file" accept="image/*" multiple></div></div>
+<div id="previews" class="sc-previews" tabindex="0" role="group" aria-label="Your pages" hidden></div>
+<div class="actions"><button id="read" class="primary" type="button" disabled>Read text from photo</button></div>
+<div id="ocr-progress" hidden><p id="ocr-status" class="meta"></p><div id="ocr-bar" class="bar" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><button id="ocr-cancel" type="button">Stop</button></div>
+<p id="ocr-note" role="status"></p><p id="ocr-error" class="error" role="alert"></p>
+<p class="hint">Your photo is read on this device and is not uploaded. The reader itself is downloaded from jsDelivr when you press the button, so this step needs internet the first time.</p></div>
+<label for="answer" id="answer-label">Your answer</label><textarea id="answer" rows="16" spellcheck="true"></textarea>
+<div class="row"><span id="word-count" class="meta"></span><button id="clear-answer" type="button">Clear</button></div>
+<p class="hint">Leave a blank line between paragraphs. Your draft is saved in this browser only.</p>
+<p id="grade-error" class="error" role="alert"></p><div class="actions"><button id="grade-answer" class="primary" type="button">Grade my answer</button></div></section>
+<section id="report" aria-label="Graded report" hidden></section>
+<div id="ad-slot-mid" class="ad" hidden></div>
+<section class="about"><h2>How marking works</h2><p>Fixed rules check grammar, structure, evidence, vocabulary and length, and every mark is shown in the breakdown. Nothing is sent to a server.</p><details><summary>Is this score official?</summary><p>No. It is a practice estimate. The checker cannot judge whether your facts are true or your argument is convincing, so also ask a teacher to read your paper.</p></details><details><summary>Can it prove that text was written by AI?</summary><p>No. It counts patterns that are common in AI writing and shows the exact phrases it found. Treat the result as an indicator, never as proof.</p></details></section>

@@ -9,7 +9,7 @@ import {tmpdir} from 'node:os'
 import {spawn} from 'node:child_process'
 import assert from 'node:assert/strict'
 
-const PARTS = ['data', 'desktop', 'mobile', 'subjects', 'papers-0', 'papers-1', 'papers-2', 'flows']
+const PARTS = ['data', 'desktop', 'mobile', 'subjects', 'papers-0', 'papers-1', 'papers-2', 'flows', 'subjective']
 const part = process.argv[2]
 if (!part) {
   const started = Date.now()
@@ -90,7 +90,7 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r))
 const origin = 'http://127.0.0.1:' + server.address().port, base = origin + prefix
 const browser = await chromium.launch({executablePath: process.env.CHROME_PATH || (existsSync('/opt/google/chrome/chrome') ? '/opt/google/chrome/chrome' : undefined), args: ['--no-sandbox']})
-const PAGES = ['', ...(await readdir('exams')).map(f => 'exams/' + f)]
+const PAGES = ['', 'subjective.html', ...(await readdir('exams')).map(f => 'exams/' + f)]
 const PRACTICE = ['', 'exams/css.html', 'exams/pms.html', 'exams/ppsc-fpsc-nts.html', 'exams/upsc-ssc.html']
 const errors = [], links = new Set()
 const sitemap = await readFile('sitemap.xml', 'utf8')
@@ -394,6 +394,67 @@ try {
   assert.equal(await phone.textContent('#omr-count'), '1 of 100 marked')
   await phone.goto(base + 'exams/profile.html')
   await fits(phone, 'mobile profile')
+  }
+
+  // Subjective checker: rules, false positives, all three modes, report, and the photo flow with a stubbed reader.
+  if (part === 'subjective') {
+    await page.goto(base)
+    assert.equal(await page.locator('a[href="./subjective.html"]:visible').count(), 4)
+    await page.click('.quick a[href="./subjective.html"]')
+    await page.waitForURL('**/subjective.html')
+    const analyse = (text, mode = 'pms-subjective', extra = {}) => page.evaluate(([t, m, x]) => Examiner.analyse(t, m, x), [text, mode, extra])
+    const flagged = [['He have a plan.', 'He has'], ['The people is angry.', 'people are'], ['One of the main problem is debt.', 'one of the main problems'], ['We must discuss about reforms.', 'discuss'],
+      ['It did not went well.', 'did not go'], ['He is working since 2010.', 'has been working since'], ['She saw a eagle.', 'an eagle'], ['The the state failed.', 'The'], ['The goverment failed.', 'government'], ['We live in pakistan now.', 'Pakistan']]
+    for (const [text, fix] of flagged) assert((await analyse(text)).issues.some(x => x.fix === fix), text + ' ' + JSON.stringify((await analyse(text)).issues))
+    for (const text of ['In Pakistan, however, the situation differs.', 'Solving these problems is essential.', 'The number of students has risen.', 'Does he have a plan?', 'He studied at a university in Lahore.', 'One of the reasons is debt.', 'World War I is over.', 'Dr. Khan spoke in 1990.'])
+      assert.deepEqual((await analyse(text)).issues.map(x => x.message), [], text)
+    const para = 'Weak institutions remain the root cause of poor governance in Pakistan. According to the Constitution, Article 140A requires local government. However, provinces delay elections, and citizens lose trust. For example, service delivery fell after 2010.'
+    const essay = ['This essay argues that governance must be reformed because weak institutions harm citizens and slow the economy.', ...Array(5).fill(para), 'In conclusion, reform must begin at the local level.'].join('\n\n')
+    for (const mode of ['css-essay', 'css-precis', 'pms-subjective']) {
+      const r = await analyse(essay, mode)
+      assert(r.score >= 0 && r.score <= r.total, mode)
+      assert.equal(r.breakdown.reduce((a, b) => a + b.max, 0), r.total, mode)
+      assert.equal(r.breakdown.reduce((a, b) => a + b.score, 0), r.score, mode)
+    }
+    const plain = (await analyse(essay)).ai, stock = (await analyse(essay + '\n\nWe must delve into this. It is a testament to progress. In conclusion, it is important to note that change matters.')).ai
+    assert(stock.score > plain.score)
+    for (const phrase of ['delve into', 'a testament to']) assert(Object.keys(stock.phrases).some(p => p.includes(phrase)), phrase)
+    // Typed flow
+    await page.click('#grade-answer')
+    assert.match(await page.textContent('#grade-error'), /Write or paste/)
+    await page.selectOption('#exam-mode', 'pms-subjective')
+    await page.fill('#topic', 'Governance reform in Pakistan')
+    await page.fill('#answer', essay + '\n\nHe have <b>no</b> plan.')
+    await page.click('#grade-answer')
+    await page.waitForSelector('.sc-report')
+    assert.match(await page.innerText('.sc-report'), /He have[\s\S]*He has/)
+    assert.equal(await page.locator('.sc-report .sc-sentence b').count(), 0)
+    await page.evaluate(() => { window.print = () => { window.printed = document.querySelector('#print')?.innerText } })
+    await page.click('#print-report')
+    assert.match(await page.evaluate(() => window.printed), /Marks breakdown/)
+    await page.evaluate(() => dispatchEvent(new Event('afterprint')))
+    const [file] = await Promise.all([page.waitForEvent('download'), page.click('#download-report')])
+    assert.match(file.suggestedFilename(), /^graded-report-pms-subjective-.*\.html$/)
+    await page.waitForTimeout(600)
+    await page.reload()
+    assert((await page.inputValue('#answer')).includes('root cause'))
+    // Photo flow. The real reader needs the internet, so this checks everything except its accuracy.
+    page.on('dialog', d => d.accept())
+    await page.evaluate(() => { window.Tesseract = {createWorker: async (_, __, {logger}) => ({recognize: async () => { logger({status: 'recognizing text', progress: 0.5}); return {data: {text: 'The state must\nact now.\n\nReform is slow.', confidence: 55}} }, terminate: async () => {}})} })
+    await page.route('https://cdn.jsdelivr.net/**', r => r.fulfill({contentType: 'text/javascript', body: ''}))
+    page.removeAllListeners('request')
+    await page.click('#tab-photo')
+    await page.setInputFiles('#upload', {name: 'page.png', mimeType: 'image/png', buffer: await page.screenshot()})
+    await page.click('#read')
+    await page.waitForFunction(() => document.querySelector('#answer').value === 'The state must act now.\n\nReform is slow.')
+    assert.match(await page.textContent('#ocr-note'), /55% confident/)
+    const phone = await open({width: 360, height: 760}, {hasTouch: true, isMobile: true})
+    await phone.goto(base + 'subjective.html')
+    await phone.fill('#answer', essay)
+    await phone.click('#grade-answer')
+    await phone.waitForSelector('.sc-report')
+    await fits(phone, 'mobile subjective report')
+    console.log('subjective checker passed')
   }
 
   // Links: every internal target resolves, including ?paper=, ?subject=, ?exam= and #anchors.

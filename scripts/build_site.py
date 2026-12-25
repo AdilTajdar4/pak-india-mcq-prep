@@ -108,7 +108,7 @@ def page(path,active,title,desc,body,script,catalog_data=None,schema=()):
     root='../' if '/' in path else './'
     url=base+('' if path=='index.html' else path)
     nav=''.join(f'<a href="{root}{href}"'+(' aria-current="page"' if key==active else '')+f'>{label}</a>' for key,href,label in
-        [('practice','','Practice'),('papers','exams/past-papers.html','Past papers'),('mocks','exams/mock-exams.html','Mock exams'),('omr','exams/omr-grader.html','OMR grader')])
+        [('practice','','Practice'),('papers','exams/past-papers.html','Past papers'),('mocks','exams/mock-exams.html','Mock exams'),('omr','exams/omr-grader.html','OMR grader'),('subjective','subjective.html','Paper checker')])
     links=''.join(f'<a href="{root}exams/{k}.html">{esc(t)}</a>' for k,(t,*_) in tracks.items())
     data=f'<script id="catalog" type="application/json">{dump(catalog_data)}</script>' if catalog_data else ''
     graph=[{'@context':'https://schema.org','@type':'WebPage','name':title,'url':url,'description':desc},*schema]
@@ -139,6 +139,7 @@ def home_hero():
         'cap':'M1 9l11-5 11 5-11 5zM6 12v5q6 5 12 0v-5M22 10v7',
         'shield':'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',
         'play':'M6 4v16l13-8z',
+        'pen':'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4M12 21h9',
         'arrow':'M5 12h14m-6-6 6 6-6 6'}
     def icon(key):
         return f'<svg aria-hidden="true" viewBox="0 0 24 24" stroke-linecap="round"><path d="{icons[key]}"/></svg>'
@@ -148,10 +149,12 @@ def home_hero():
         if key in tracks:
             detail=f'{sum(catalog[s][1] for s in tracks[key][2].split()):,} MCQs'
         cards+=f'<a href="./exams/{key}.html"><i>{icon(key)}</i><span>{title}<small>{detail}</small></span>{icon("arrow")}</a>'
+    cards+=f'<a href="./subjective.html"><i>{icon("pen")}</i><span>Subjective Paper Checker<small>Essay, precis and written answers</small></span>{icon("arrow")}</a>'
     stats=''.join(f'<div>{icon(k)}<span><b>{value}</b>{label}</span></div>' for k,value,label in
                   [('book',f'{total:,}','MCQs'),('cap',len(catalog),'Subjects'),('past-papers',len(real),'Past Papers'),('shield','100%','Free')])
     actions=''.join(f'<a href="./exams/{key}.html">{icon(key)}{label}</a>' for key,label in
                     [('past-papers',f'{len(real)} Past Papers'),('mock-exams','Timed Mock Exam'),('omr-grader','OMR Grader')])
+    actions+=f'<a href="./subjective.html">{icon("pen")}Check Essay or Precis</a>'
     return f'''<section class="hero">
     <span class="flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="white" stroke="none" d="M13 2A10 10 0 1 0 22 15 9 9 0 0 1 13 2M18 3l1.2 3.4H23l-3 2.2 1.2 3.5-3.2-2.2-3 2.2 1-3.5-3-2.2h3.8z"/></svg>Pakistan Exam Prep</span>
     <h1>Master Pakistan’s<br><em>competitive exams.</em></h1>
@@ -209,6 +212,7 @@ options=''.join(f'<optgroup label="{label}">'+''.join(f'<option value="{s}">{esc
 page('exams/mock-exams.html','mocks','CSS MPT, PPSC & FPSC One-Paper Mock Exams | Adil Tajdar','Free timed mock exams in the official pattern: PPSC, FPSC and PMS one-paper (100 MCQs, 90 minutes), CSS MPT and CSS subject MCQs, with a printable result card.',
     template('mock-exams').format(sets=''.join(f'<option value="{i}">Mock {i}</option>' for i in range(1,len(mocks)//2+1)),subjects=options),'mocks.js',css)
 page('exams/omr-grader.html','omr','OMR Answer Sheet Checker for CSS, PMS & PPSC | Adil Tajdar','Grade your solved CSS, MPT, PMS or mock paper: fill the A, B, C, D bubbles or paste your answers, then get exact marks, negative marking and a result card.',template('omr-grader'),'omr.js')
+page('subjective.html','subjective','CSS Essay, Precis & PMS Subjective Paper Checker | Adil Tajdar','Free subjective paper checker for CSS Essay, CSS Precis and PMS or FPSC answers: type or photograph your paper, then get an estimated score, grammar corrections and a printable report.',template('subjective'),'subjective.js')
 page('exams/profile.html','me','Student ID and Results | Adil Tajdar','Create a free Student ID for CSS, PMS, PPSC, FPSC or NTS preparation. Track attempts and average score, and export or import a backup.',template('profile'),'profile.js')
 
 Path('robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+base+'sitemap.xml\n')

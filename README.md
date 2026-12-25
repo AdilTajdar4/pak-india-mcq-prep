@@ -21,6 +21,7 @@ flowchart LR
 - **480 Past Papers Archive** covering CSS (1985–2026), CSS MPT, and PMS KPK.
 - **Official Exam Mock Patterns** (One-Paper 100 MCQs / 90 min, MPT, CSS Subject) with optional `-0.25` negative marking and auto-resume.
 - **OMR Answer-Sheet Grader** with bubble entry, paste grading, and side-by-side photo view.
+- **Subjective Paper Checker** for CSS Essay, CSS Precis and PMS/FPSC answers: typed or photographed input, rule-based marks breakdown, corrections and a printable report.
 - **Student ID & Local Backup** with history, score average, printable/downloadable result cards, and JSON export/import.
 - **Light & Dark OMR Theme**, mobile-responsive, zero login required, and zero popups.
 
