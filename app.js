@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id)
 const subjects = JSON.parse($('catalog').textContent)
 const subject = $('subject'), modal = $('dialog')
 let saved = Prep.load('prep-bookmarks', {})
+const missed=[]
 let rows=[], index=0, correct=0, wrong=0, skipped=0, locked=false, version=0, reviewing=false
 for(const [id,[name,count]] of Object.entries(subjects))
   subject.add(new Option(name+' ('+count.toLocaleString('en-US')+')',id))
@@ -46,13 +47,17 @@ function render(){
   $('next').textContent=index===rows.length-1?'See results':'Next question'
   bookmark()
 }
+function miss(choice){
+  if(choice<0)skipped++
+  else wrong++
+  if(missed.length<100)missed.push([index,choice])
+}
 function answer(choice){
   if(locked)return
   locked=true
   const key=rows[index][2]
   if(choice===key)correct++
-  else if(choice<0)skipped++
-  else wrong++
+  else miss(choice)
   Array.from($('options').children).forEach((btn,i)=>{
     btn.disabled=true
     if(i===key)btn.className='right'
@@ -66,6 +71,22 @@ function score(){
   const total=correct+wrong+skipped
   return (reviewing?'Bookmarks':subjects[subject.value][0])+', practice\n'+correct+' / '+total+' correct ('+Math.round(100*correct/(total||1))+'%)\n'+wrong+' incorrect, '+skipped+' skipped'
 }
+function reviewMisses(){
+  const {el,LETTERS}=Prep
+  const list=el('div',{class:'review'})
+  for(const [i,choice] of missed){
+    const [q,options,key]=rows[i]
+    const option=n=>el('bdi',{text:n<0?'Skipped':LETTERS[n]+'. '+options[n]})
+    list.append(el('div',{class:'item'},el('b',{text:i+1}),
+      el('div',{},
+        el('p',{class:'q',dir:'auto',text:q}),
+        el('p',{class:'yours'},'Your answer: ',option(choice)),
+        el('p',{class:'key'},'Correct answer: ',option(key)))))
+  }
+  const more=wrong+skipped-missed.length
+  if(more)list.append(el('p',{text:more+' more missed '+(more===1?'question':'questions')+' not shown.'}))
+  $('results').append(el('h2',{text:'Missed questions'}),list)
+}
 function finish(){
   $('quiz').hidden=true
   $('results').hidden=false
@@ -75,6 +96,9 @@ function finish(){
   btn.textContent='Start again'
   btn.onclick=()=>init()
   $('results').append(btn)
+  if(missed.length)reviewMisses()
+  $('results').tabIndex=-1
+  $('results').focus()
   stats()
 }
 async function questions(){
@@ -83,6 +107,8 @@ async function questions(){
 }
 async function init(book=null){
   const token=++version
+  missed.length=0
+  $('results').replaceChildren()
   reviewing=!!book
   index=correct=wrong=skipped=0
   stats()
@@ -125,7 +151,7 @@ async function startTest(){
 }
 $('show').onclick=()=>answer(-1)
 $('next').onclick=()=>{
-  if(!locked)skipped++
+  if(!locked)miss(-1)
   if(index+1===rows.length)return finish()
   index++
   render()
