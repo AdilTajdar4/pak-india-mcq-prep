@@ -100,7 +100,6 @@ for (const p of PAGES) assert(sitemap.includes(`<loc>https://adiltajdar4.github.
 async function open(viewport, options = {}) {
   const context = await browser.newContext({viewport, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...options})
   const page = await context.newPage()
-  page.setDefaultTimeout(8000)
   page.on('console', m => { if (['error', 'warning'].includes(m.type())) errors.push(m.text()) })
   page.on('pageerror', e => errors.push(e.message))
   page.on('response', r => { if (!r.ok()) errors.push(r.status() + ' ' + r.url()) })
@@ -116,13 +115,43 @@ const hidden = async (page, where) => {
 async function submit(page) { await page.click('#submit-exam'); await page.click('#confirm-submit'); await page.waitForSelector('.result-card') }
 const count = async (page, label) => page.locator('.counts div', {has: page.locator('dt', {hasText: new RegExp('^' + label + '$')})}).locator('dd').textContent()
 
+async function checkPractice() {
+  const page = await open({width: 1200, height: 900})
+  // Subject practice lists misses in run order, including both ways to skip.
+  const options = ['One', 'Two', 'Three', 'Four']
+  const practice = ['Wrong', 'Right', 'Passed', 'Revealed'].map((q, i) => [q, options, i])
+  const route = '**/data/subjects/general-knowledge.json'
+  await page.route(route, r => r.fulfill({json: practice}))
+  await page.goto(base)
+  await page.click('#options button:nth-child(3)')
+  await page.click('#next')
+  await page.click('#options button:nth-child(2)')
+  await page.click('#next')
+  await page.click('#next')
+  await hidden(page, 'subject practice before reveal')
+  const misses = page.locator('#results .review .item')
+  assert.equal(await misses.count(), 0)
+  await page.click('#show')
+  await page.click('#next')
+  assert.deepEqual(await misses.locator('.q').allTextContents(), ['Wrong', 'Passed', 'Revealed'])
+  assert.deepEqual(await misses.locator('.yours').allTextContents(), ['Your answer: C. Three', 'Your answer: Skipped', 'Your answer: Skipped'])
+  assert.deepEqual(await misses.locator('.key').allTextContents(), ['Correct answer: A. One', 'Correct answer: C. Three', 'Correct answer: D. Four'])
+  await page.click('#results button')
+  await page.waitForSelector('#options button')
+  assert.equal(await misses.count(), 0)
+  for (let i = 0; i < practice.length; i++) await page.click('#next')
+  assert.equal(await misses.count(), practice.length)
+  await page.context().close()
+}
+
 try {
   for (const [size, viewport] of [['desktop', {width: 1360, height: 900}], ['mobile', {width: 360, height: 760}]].filter(x => x[0] === part)) {
     const page = await open(viewport)
     for (const path of PAGES) {
       const where = size + ' ' + (path || 'home')
       await page.goto(base + path)
-      await page.waitForLoadState('networkidle')
+      if (PRACTICE.includes(path)) await page.waitForSelector('#options button')
+      else await page.waitForLoadState('networkidle')
       await fits(page, where)
       await hidden(page, where)
       assert.equal(await page.locator('.ad[hidden]:empty').count(), 2, where + ' ad slots')
@@ -205,8 +234,10 @@ try {
   }
   if (shard.length) console.log(shard.length, 'archive entries opened')
 
-  // Exact marks: answer from the key and compare with hand-computed totals.
   if (part === 'flows') {
+  await checkPractice()
+
+  // Exact marks: answer from the key and compare with hand-computed totals.
   const mpt = papers.find(p => p.id === 'css-mpt-2024'), rows = await read('data/' + mpt.file)
   await page.goto(base + 'exams/past-papers.html?paper=' + mpt.id)
   await page.check('#negative')
